@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>هدية 2027 ❤️</title>
+  <style>
+    :root {
+      --bg-dark: #16060b;
+      --crimson: #8f1628;
+      --crimson-bright: #c91d37;
+      --cream: #fff7f2;
+      --ink: #2a1116;
+      --accent: #ff4d6d;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, "Noto Naskh Arabic", sans-serif;
+      background: radial-gradient(circle at top, #3b0b18, var(--bg-dark) 70%);
+      color: var(--cream);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* خلفية قلوب متحركة */
+    .hearts-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+    .heart-float {
+      position: absolute;
+      bottom: -40px;
+      color: rgba(255, 90, 120, 0.22);
+      animation: floatUp linear infinite;
+    }
+    @keyframes floatUp {
+      from { transform: translateY(0) scale(0.8); opacity: 0; }
+      20% { opacity: 1; }
+      to { transform: translateY(-110vh) scale(1.25); opacity: 0; }
+    }
+
+    /* شاشة القفل PIN */
+    #lock-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      background: radial-gradient(circle at center, #4a0e1e, #120408 80%);
+      padding: 24px;
+      transition: opacity 0.65s ease, transform 0.65s ease;
+    }
+    #lock-screen.unlocked {
+      opacity: 0;
+      transform: scale(1.08);
+      pointer-events: none;
+    }
+    .heart-badge {
+      font-size: 68px;
+      filter: drop-shadow(0 0 24px rgba(255, 50, 90, 0.7));
+      animation: pulse 1.6s infinite ease-in-out;
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+    }
+    .lock-title {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+    }
+    .pin-dots {
+      display: flex;
+      gap: 14px;
+      direction: ltr;
+    }
+    .pin-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 2px solid #ff9eb0;
+      transition: background 0.2s, transform 0.2s;
+    }
+    .pin-dot.filled {
+      background: var(--accent);
+      border-color: var(--accent);
+      transform: scale(1.15);
+      box-shadow: 0 0 12px rgba(255, 77, 109, 0.7);
+    }
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 74px);
+      gap: 14px;
+      direction: ltr;
+    }
+    .key {
+      height: 74px;
+      border-radius: 50%;
+      border: 1px solid rgba(255,255,255,0.2);
+      background: rgba(255,255,255,0.08);
+      color: #fff;
+      font-size: 24px;
+      font-weight: 600;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      transition: transform 0.12s, background 0.2s;
+      user-select: none;
+    }
+    .key:hover { background: rgba(255,255,255,0.14); }
+    .key:active { transform: scale(0.92); background: rgba(255, 77, 109, 0.45); }
+    .pin-error {
+      min-height: 22px;
+      color: #ff9eb0;
+      font-size: 14px;
+    }
+
+    /* انفجار ورود عند الفتح */
+    #burst-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 30;
+    }
+    .burst-item {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      font-size: 32px;
+      transform: translate(-50%, -50%);
+      animation: burstOut 1.15s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes burstOut {
+      to {
+        transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) rotate(var(--rot)) scale(1.35);
+        opacity: 0;
+      }
+    }
+
+    /* المحتوى الرئيسي */
+    main {
+      position: relative;
+      z-index: 1;
+      max-width: 840px;
+      margin: 0 auto;
+      padding: 48px 20px 90px;
+      display: flex;
+      flex-direction: column;
+      gap: 44px;
+    }
+    .hero {
+      text-align: center;
+      padding: 40px 24px;
+      border-radius: 28px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.12);
+      backdrop-filter: blur(8px);
+    }
+    .hero h1 {
+      font-size: clamp(28px, 5vw, 44px);
+      margin-bottom: 12px;
+      line-height: 1.3;
+    }
+    .hero p { opacity: 0.85; font-size: 17px; }
+
+    /* معرض Polaroid */
+    .polaroid-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 26px;
+    }
+    .polaroid {
+      background: var(--cream);
+      color: var(--ink);
+      padding: 12px 12px 32px;
+      border-radius: 6px;
+      box-shadow: 0 18px 40px rgba(0,0,0,0.45);
+      transform: rotate(var(--tilt, -2deg)) translateY(20px);
+      opacity: 0;
+      transition: transform 0.6s ease, opacity 0.6s ease;
+    }
+    .polaroid.visible {
+      opacity: 1;
+      transform: rotate(var(--tilt, -2deg)) translateY(0);
+    }
+    .polaroid:nth-child(even) { --tilt: 2.5deg; }
+    .polaroid.visible:hover {
+      transform: rotate(0deg) translateY(-6px) scale(1.02);
+    }
+    .polaroid img {
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      object-fit: cover;
+      border-radius: 4px;
+      display: block;
+      background: #2b0d14;
+    }
+    .polaroid figcaption {
+      margin-top: 12px;
+      text-align: center;
+      font-weight: 700;
+      font-size: 15px;
+    }
+
+    /* بطاقة الرسالة */
+    .letter-card {
+      background: linear-gradient(145deg, var(--crimson-bright), var(--crimson));
+      padding: 38px 30px;
+      border-radius: 26px;
+      box-shadow: 0 22px 55px rgba(0,0,0,0.5);
+      border: 1px solid rgba(255,255,255,0.14);
+      line-height: 2.05;
+      font-size: 18px;
+    }
+    .letter-card h2 {
+      margin-bottom: 20px;
+      font-size: 28px;
+      text-align: center;
+    }
+    .letter-card p { margin-bottom: 18px; }
+    .letter-card p:last-child {
+      margin-bottom: 0;
+      font-weight: 700;
+      text-align: center;
+      font-size: 19px;
+    }
+    .letter-quote {
+      margin: 22px 0;
+      padding: 18px 20px;
+      border-right: 4px solid #ffd1da;
+      background: rgba(0,0,0,0.18);
+      border-radius: 14px;
+      text-align: center;
+      font-weight: 700;
+      font-size: 19px;
+      line-height: 1.9;
+    }
+
+    /* قسم الأغنية */
+    .songs-box {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 24px;
+      padding: 28px;
+      backdrop-filter: blur(8px);
+    }
+    .songs-box h2 {
+      margin-bottom: 18px;
+      font-size: 24px;
+    }
+    .song-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 18px 20px;
+      border-radius: 18px;
+      background: rgba(0,0,0,0.34);
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+    .song-info {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .song-cover {
+      width: 56px;
+      height: 56px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #ff4d6d, #7a1026);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      flex-shrink: 0;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.35);
+    }
+    .song-title {
+      font-size: 18px;
+      font-weight: 700;
+      display: block;
+    }
+    .song-artist {
+      font-size: 14px;
+      opacity: 0.8;
+    }
+    .song-btn {
+      border: none;
+      border-radius: 999px;
+      padding: 11px 22px;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 700;
+      font-size: 15px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.15s, opacity 0.2s;
+    }
+    .song-btn:hover { opacity: 0.92; }
+    .song-btn:active { transform: scale(0.95); }
+
+    /* بيت الشعر تحت الأغنية */
+    .poem-box {
+      margin-top: 20px;
+      padding: 20px 22px;
+      border-radius: 18px;
+      background: rgba(143, 22, 40, 0.28);
+      border: 1px solid rgba(255, 209, 218, 0.22);
+      text-align: center;
+      line-height: 2;
+      font-size: 18px;
+      font-weight: 600;
+    }
+    .poem-label {
+      display: block;
+      font-size: 13px;
+      opacity: 0.78;
+      margin-bottom: 6px;
+    }
+
+    .footer-note {
+      text-align: center;
+      opacity: 0.9;
+      font-size: 19px;
+      font-weight: 600;
+      padding-bottom: 24px;
+    }
+
+    @media (max-width: 520px) {
+      .letter-card { padding: 28px 20px; font-size: 16.5px; }
+      .song-card { flex-direction: column; align-items: stretch; }
+      .song-btn { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="hearts-bg" id="hearts-bg"></div>
+  <div id="burst-layer"></div>
+
+  <!-- شاشة القفل PIN -->
+  <section id="lock-screen" aria-label="شاشة القفل">
+    <div class="heart-badge">❤️</div>
+    <div class="lock-title">أدخل الرمز السري</div>
+    <div class="pin-dots" id="pin-dots">
+      <span class="pin-dot"></span>
+      <span class="pin-dot"></span>
+      <span class="pin-dot"></span>
+      <span class="pin-dot"></span>
+    </div>
+    <div class="pin-error" id="pin-error"></div>
+    <div class="keypad" id="keypad"></div>
+  </section>
+
+  <!-- المحتوى التفاعلي -->
+  <main id="content">
+    <section class="hero">
+      <h1>إلى 2027 ومعك كل شيء أجمل ❤️</h1>
+      <p>لكل لحظة حلوة مرّت، ولكل سنة جاية وإنتِ معي</p>
+    </section>
+
+    <section class="polaroid-grid">
+      <figure class="polaroid">
+        <img data-share="https://share.google/images/PFnlzqTbV9sMCefue" alt="ورود حمراء تتوسطها وردة بيضاء" />
+        <figcaption>وسط كل شيء.. إنتِ مختلفة</figcaption>
+      </figure>
+      <figure class="polaroid">
+        <img data-share="https://share.google/images/Yx1FQw0lq6vB4EyGS" alt="لقطة قريبة لوردة بيضاء بين الورود الحمراء" />
+        <figcaption>تفصيل لا يتكرر</figcaption>
+      </figure>
+      <figure class="polaroid">
+        <img data-share="https://share.google/images/5IyZYUhN4V5QObxjD" alt="باقة ورود حمراء بحرف L" />
+        <figcaption>حرف L في قلب الباقة</figcaption>
+      </figure>
+      <figure class="polaroid">
+        <img data-share="https://share.google/images/hzsVr8kshCBvnDFIJ" alt="وردة بيضاء بارزة" />
+        <figcaption>بداية 2027</figcaption>
+      </figure>
+    </section>
+
+    <section class="letter-card">
+      <h2>رسالتي لك ❤️</h2>
+      <p>مع بداية سنة جديدة، حبيت تكوني أول شخص أحكيله عن مشاعري وأمنياتي، لأنك مو مجرد شخص بحياتي، إنتِ أجمل جزء فيها، وأحلى صدفة جمعتني فيها الأيام. ❤️</p>
+
+      <p>كل عام وإنتِ حبيبتي، وكل عام وإنتِ بخير وسعادة وراحة بال. بتمنى تكون هالسنة مختلفة عن كل السنين اللي مضت، تكون مليانة فرح لقلبك، ونجاح لكل خطواتك، وتتحقق فيها كل الأمنيات اللي بتخبيها بقلبك. والأهم من كل هاد، بتمنى أكون موجود بكل تفاصيلها، أشاركك فرحتك، وأخفف عنك تعبك، وأكون الشخص اللي بتلاقي عنده الأمان والحنان مهما كانت الدنيا صعبة.</p>
+
+      <p>وبدي قلك شغلة، يمكن ما بحكيلك كل يوم قديش إنتِ حلوة، بس صدقيني جمالك مو شي عادي، عيونك لحالها إلها حكاية، وضحكتك قادرة تغيّر مزاج يوم كامل، وصوتك من الأشياء اللي مهما سمعتها ما بملّ منها. فيكي جمال مو بس بالشكل، فيكي روح وحضور وتفاصيل صغيرة بتخليني أحبك أكتر كل يوم. ولو اجتمع جمال الدنيا كلها، بضل أشوفك إنتِ الأجمل بعيوني.</p>
+
+      <div class="letter-quote">
+        يا أجمل من سكن قلبي وأصبح نبضه،<br />
+        أحبك حبًّا تعجز عن وصفه كل الكلمات.
+      </div>
+
+      <p>بتمنى نعيش سوا أيام حلوة، ونصنع ذكريات تضل ببالنا مهما مرّ الوقت، ونكون لبعض بكل الظروف، مو بس بأيام الفرح، حتى بالأيام الصعبة. ما بوعدك إنو الحياة رح تكون دايمًا سهلة، بس بوعدك إنو وجودك بحياتي مو شي عابر، وإنو مشاعري تجاهك مو مرتبطة بوقت أو ظرف أو سنة.</p>
+
+      <p>بعرف إنو كل سنة إلها بداية ونهاية، بس أنا ما بدي حبنا يكون إله تاريخ انتهاء، بدي كل سنة تمرّ تزيدنا قرب ومحبة وتعلّق ببعض.</p>
+
+      <p>وإذا في أمنية بدي أطلبها من هالسنة، فهي إنو أشوفك مبسوطة، وأشوف عيونك دايمًا مليانة فرح، وإنو تظلي قريبة مني، لأن وجودك لحاله بيخلّي أشياء كتيرة بالحياة أحلى.</p>
+
+      <p>كل عام وإنتِ حبيبتي، وكل عام وإنتِ أجمل أقداري، وكل عام وأنا بحبك أكتر من السنة اللي قبلها.</p>
+
+      <p>وبالأخير بدي تعرفي إنو من بين كل الأشياء اللي ممكن أتمنّاها، إنتِ الأمنية اللي بتمنى تضل تتحقق كل يوم، مو بس مع بداية سنة جديدة.</p>
+
+      <p>بحبك اليوم، وبكرا، وبكل السنين اللي لسا ما إجت. ❤️</p>
+    </section>
+
+    <section class="songs-box">
+      <h2>أغنيتنا</h2>
+      <div class="song-card">
+        <div class="song-info">
+          <div class="song-cover">🎵</div>
+          <div>
+            <span class="song-title">عيشنى اكتر</span>
+            <span class="song-artist">جنات — 2013</span>
+          </div>
+        </div>
+        <button class="song-btn" id="toggle-yt-btn" type="button">تشغيل الأغنية</button>
+      </div>
+
+      <div id="yt-player-wrap" style="display:none;margin-top:14px;border-radius:16px;overflow:hidden;aspect-ratio:16/9;">
+        <iframe
+          id="yt-iframe"
+          width="100%"
+          height="100%"
+          src=""
+          title="عيشنى اكتر - جنات 2013"
+          frameborder="0"
+          allow="autoplay; encrypted-media; picture-in-picture"
+          allowfullscreen
+        ></iframe>
+      </div>
+
+      <div class="poem-box">
+        <span class="poem-label">إهداء</span>
+        أصونكِ في الفؤادِ بكلِّ حُبٍّ &nbsp;&nbsp; وأحفظُ فيكِ للعهدِ الوفاءَ<br />
+        إذا ذُكرَ الجمالُ بكلِّ أرضٍ &nbsp;&nbsp; رأيتُكِ في الوقارِ لهُ سماءَ
+      </div>
+    </section>
+
+    <p class="footer-note">بحبك اليوم، وبكرا، وبكل السنين اللي لسا ما إجت • 2027 ❤️</p>
+  </main>
+
+  <script>
+    const CORRECT_PIN = "2027";
+    let enteredPin = "";
+
+    const dots = [...document.querySelectorAll(".pin-dot")];
+    const errorEl = document.getElementById("pin-error");
+    const lockScreen = document.getElementById("lock-screen");
+    const keypad = document.getElementById("keypad");
+
+    const keys = ["1","2","3","4","5","6","7","8","9","⌫","0","✓"];
+    keys.forEach((label) => {
+      const btn = document.createElement("button");
+      btn.className = "key";
+      btn.textContent = label;
+      btn.addEventListener("click", () => handleKey(label));
+      keypad.appendChild(btn);
+    });
+
+    function updateDots() {
+      dots.forEach((dot, i) => dot.classList.toggle("filled", i < enteredPin.length));
+    }
+
+    function triggerBurst() {
+      const layer = document.getElementById("burst-layer");
+      const icons = ["🌹", "🌷", "❤️", "✨", "🌸"];
+      for (let i = 0; i < 30; i++) {
+        const el = document.createElement("div");
+        el.className = "burst-item";
+        el.textContent = icons[i % icons.length];
+        const angle = (Math.PI * 2 * i) / 30;
+        const dist = 160 + Math.random() * 250;
+        el.style.setProperty("--dx", `${Math.cos(angle) * dist}px`);
+        el.style.setProperty("--dy", `${Math.sin(angle) * dist}px`);
+        el.style.setProperty("--rot", `${(Math.random() - 0.5) * 360}deg`);
+        layer.appendChild(el);
+        setTimeout(() => el.remove(), 1250);
+      }
+    }
+
+    function checkPin() {
+      if (enteredPin === CORRECT_PIN) {
+        errorEl.textContent = "";
+        triggerBurst();
+        lockScreen.classList.add("unlocked");
+        revealPolaroids();
+      } else {
+        errorEl.textContent = "الرمز غير صحيح، جرّب مرة أخرى";
+        enteredPin = "";
+        updateDots();
+      }
+    }
+
+    function handleKey(label) {
+      if (label === "⌫") {
+        enteredPin = enteredPin.slice(0, -1);
+        errorEl.textContent = "";
+        updateDots();
+        return;
+      }
+      if (label === "✓") {
+        checkPin();
+        return;
+      }
+      if (enteredPin.length < 4) {
+        enteredPin += label;
+        updateDots();
+        if (enteredPin.length === 4) {
+          setTimeout(checkPin, 180);
+        }
+      }
+    }
+
+    const polaroids = document.querySelectorAll(".polaroid");
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("visible");
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.15 });
+
+    function revealPolaroids() {
+      polaroids.forEach((p, idx) => {
+        setTimeout(() => observer.observe(p), idx * 100);
+      });
+    }
+
+    const heartsBg = document.getElementById("hearts-bg");
+    for (let i = 0; i < 20; i++) {
+      const h = document.createElement("div");
+      h.className = "heart-float";
+      h.textContent = "❤";
+      h.style.left = `${Math.random() * 100}%`;
+      h.style.fontSize = `${16 + Math.random() * 22}px`;
+      h.style.animationDuration = `${7 + Math.random() * 8}s`;
+      h.style.animationDelay = `${Math.random() * 6}s`;
+      heartsBg.appendChild(h);
+    }
+
+    const ytBtn = document.getElementById("toggle-yt-btn");
+    const ytWrap = document.getElementById("yt-player-wrap");
+    const ytIframe = document.getElementById("yt-iframe");
+    const YT_EMBED = "https://www.youtube.com/embed/Wht74f5VprE?autoplay=1";
+
+    ytBtn.addEventListener("click", () => {
+      const isOpen = ytWrap.style.display === "block";
+      if (isOpen) {
+        ytWrap.style.display = "none";
+        ytIframe.src = "";
+        ytBtn.textContent = "تشغيل الأغنية";
+      } else {
+        ytWrap.style.display = "block";
+        ytIframe.src = YT_EMBED;
+        ytBtn.textContent = "إيقاف الأغنية";
+      }
+    });
+
+    // معالجة روابط share.google/images وبدائل محلية داخل assets/
+    const localFallbacks = [
+      "assets/rose-1.jpg",
+      "assets/rose-2.jpg",
+      "assets/bouquet-L.jpg",
+      "assets/rose-white.jpg"
+    ];
+
+    document.querySelectorAll(".polaroid img[data-share]").forEach((img, idx) => {
+      const shareUrl = img.dataset.share;
+      const fallbackUrl = localFallbacks[idx];
+      let triedProxy = false;
+
+      // محاولة تحميل أولية عبر proxy لروابط share.google إذا لم تكن صورة مباشرة
+      const proxyUrl = `https://images.weserv.nl/?url=${encodeURIComponent(shareUrl.replace(/^https?:\/\//, ""))}`;
+
+      img.addEventListener("error", () => {
+        if (!triedProxy) {
+          triedProxy = true;
+          img.src = proxyUrl;
+        } else if (fallbackUrl && img.src !== new URL(fallbackUrl, location.href).href) {
+          img.src = fallbackUrl;
+        }
+      });
+
+      img.src = shareUrl;
+    });
+  </script>
+</body>
+</html>
